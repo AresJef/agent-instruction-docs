@@ -1,0 +1,5 @@
+.DS_Store
+Icon?
+.sync/
+__pycache__/
+*.py[cod]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "agent-instruction-docs"
+  short_description: "起草、重构、审查或跨层拆分 SOUL.md、AGENTS.md 与 SKILL.md，核对冲突与触发边界"
+  default_prompt: "使用 $agent-instruction-docs，按目标类型仅读匹配参考并按可用条件运行体检脚本处理指定 AI 指令文件；只读审查仅交诊断与修改建议。"
