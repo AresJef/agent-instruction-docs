@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from scripts import audit_instructions as audit
 
@@ -368,6 +369,46 @@ class HeuristicTests(AuditCase):
         exact = description.ljust(160, "文")
         self.assertEqual(self.check_skill(text=skill(exact))["description_est_tokens"], 160)
         self.check_skill(("WARN", "DESCRIPTION_TOO_LONG"), text=skill(exact + "文"))
+
+
+class ReferenceHygieneTests(unittest.TestCase):
+    REFERENCES = (
+        ROOT / "references" / "skill-md.md",
+        ROOT / "references" / "soul-md.md",
+        ROOT / "references" / "agents-md.md",
+    )
+
+    def _audit_reference_bytes(self, ref_path: Path, raw_bytes: bytes):
+        text = raw_bytes.decode("utf-8")
+        self.assertFalse(text.startswith("\ufeff"), f"UTF-8 BOM in {ref_path}")
+        findings = []
+        label = str(ref_path)
+        prose, _ = audit.split_markdown_body(text.splitlines(), 0, label, findings)
+        masked = audit.mask_inline_code_paragraphs(prose)
+        heuristic = audit.mask_bad_table_cells(masked)
+        with mock.patch.object(audit, "find_allowed_link_root", return_value=ROOT.resolve()):
+            audit.check_links("skill", ref_path, masked, label, findings)
+        max_sent = audit.check_overlong_sentences(masked, label, findings)
+        audit.check_common_heuristics(heuristic, label, findings)
+        return findings, max_sent
+
+    def test_real_references_hygiene(self):
+        for ref_path in self.REFERENCES:
+            with self.subTest(ref=ref_path.name):
+                findings, max_sent = self._audit_reference_bytes(ref_path, ref_path.read_bytes())
+                self.assertEqual(findings, [])
+                self.assertLessEqual(max_sent, 260)
+
+        sample_ref = self.REFERENCES[0]
+        findings, _ = self._audit_reference_bytes(sample_ref, b"[main](../SKILL.md)\n")
+        self.assertEqual(findings, [])
+
+        findings, _ = self._audit_reference_bytes(sample_ref, b"[escape](../../outside.md)\n")
+        self.assertEqual([(f.severity, f.code) for f in findings], [("WARN", "LINK_UNVERIFIED")])
+
+        bad_table = b"| Bad | Good |\n| --- | --- |\n| Think step by step [broken](missing.md) | OK |\n"
+        findings, _ = self._audit_reference_bytes(sample_ref, bad_table)
+        self.assertEqual([(f.severity, f.code) for f in findings], [("FAIL", "BROKEN_RELATIVE_LINK")])
 
 
 if __name__ == "__main__":

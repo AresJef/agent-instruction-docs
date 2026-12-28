@@ -6,7 +6,7 @@
 
 ## 目录结构（1 仓 1 Skill + 3 份按需参考 + 分流脚本）
 
-- [SKILL.md](SKILL.md)：紧凑主干（6 条共用原则、单选路由表、4 类任务分流、真 Gotchas 与 1 行宿主指针示例）。
+- [SKILL.md](SKILL.md)：紧凑主干（总纲「硬外框，活内核」与 7 条共用原则、单选路由表、4 类任务分流、人工三查三试、真 Gotchas 与 1 行宿主指针示例）。
 - [references/soul-md.md](references/soul-md.md)：仅在处理 `SOUL.md` 时读取（`S1–S3` 原则、正反例与验收项）。
 - [references/agents-md.md](references/agents-md.md)：仅在处理 `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`/`.claude/rules/*.md` 时读取（`A1–A3` 原则、正反例与验收项）。
 - [references/skill-md.md](references/skill-md.md)：仅在处理 `SKILL.md` 及配套包时读取（`K1–K3` 原则、正反例与验收项）。
@@ -43,4 +43,4 @@ python3 -B "$TOOL" --type skill --stdin --before /path/to/SKILL.md --json /path/
 python3 -B "$TOOL" --type skill --strict /path/to/skill/SKILL.md
 ```
 
-说明：脚本仅执行保守的确定性结构与启发式筛查（`--type skill` 严格限制链接与配套校验在 Skill 包目录内，`--type agents` 在 `.claude/rules/` 或 Git 仓库内放宽至同仓根目录），发版前仍建议用完整 YAML 解析器（如 `ruby -ryaml`）对 `SKILL.md` 头部与 `agents/openai.yaml` 做严格复核；本 Skill 仅提供起草、审查与重构方法，不授予修改生产环境或对外发布的权限。
+说明：脚本仅执行保守的确定性结构与启发式筛查（`--type skill` 严格限制链接与配套校验在 Skill 包目录内，`--type agents` 在 `.claude/rules/` 或 Git 仓库内放宽至同仓根目录；框核冲突、防空话与打卡反例等语境语义判断由 `SKILL.md` 人工三查负责，不写入脚本正则），发版前仍建议用完整 YAML 解析器（如 `ruby -ryaml`）对 `SKILL.md` 头部与 `agents/openai.yaml` 做严格复核；本 Skill 仅提供起草、审查与重构方法，不授予修改生产环境或对外发布的权限。
