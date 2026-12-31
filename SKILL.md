@@ -3,7 +3,7 @@ name: agent-instruction-docs
 description: "用于起草、重构、审查或跨层拆分 AI 指令文件（SOUL.md、AGENTS.md、CLAUDE.md、GEMINI.md、.claude/rules/*.md、SKILL.md）。Draft, refactor, audit, or split agent instructions; not for coding or human README/API docs. 不适用于按现有指令开发、普通问答或人读 README/API 文档。"
 metadata:
   short-description: "面向前沿推理模型起草、重构、跨层拆分与体检 SOUL.md、AGENTS.md 与 SKILL.md。"
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # AI 指令文件编写与体检
